@@ -75,12 +75,15 @@ for it (turning it on is Run in a box that says it reaches beyond SD), and every
 
 The Administrator set's *Accounts and Security* chapter has the whole of it.
 
-**This is applied once, to the ssh server, regardless of the two questions
-the installer asked.** Whether remote ssh access is turned on only decides
-whether `sshd` is enabled at boot and reachable from other computers (see
-[Installing SD Core for Linux](01-installation.html#what-you-are-asked)); the
+**This is applied once, to the ssh server, whichever ssh access the installer
+was given.** "Local ssh access only" or "local and remote ssh access" only
+decides whether `sshd` is enabled at boot and reachable from other computers
+(see [Installing SD Core for Linux](01-installation.html#what-you-are-asked)); the
 boundary above is written to `sshd_config` either way, so `ssh localhost`
-is confined the same as a connection from anywhere else.
+is confined the same as a connection from anywhere else. With "no ssh server"
+there is nothing to write it to; when a server is added later,
+`sudo /usr/local/sbin/ssh-forcecommand --install` writes it, and until then an SD
+account can reach a shell over ssh.
 
 ## An ssh session lands inside SD
 
@@ -114,19 +117,22 @@ than needing a separate remote-desktop product.
 
 ## Reaching the machine from the network
 
-**Whether remote ssh access is turned on is a plain yes/no from the
-installer**, defaulting to no (see
-[Installing SD Core for Linux](01-installation.html#what-you-are-asked)). Answering
-yes enables `sshd` at boot and adds a firewall rule for 22/tcp (`ufw`, or firewalld where that is the firewall in use); answering no
-leaves `sshd` and the firewall exactly as the box already had them — the
-installer does not narrow an existing, wider rule on your behalf. Change it
-afterward with `remote.ssh on`/`off` — see
+**The installer's ssh menu offers three outcomes**: no ssh server, local ssh
+access only, and local and remote ssh access; when a server is already installed
+it is kept and only the last two are offered. Enter takes the tightest offered
+(see [Installing SD Core for Linux](01-installation.html#what-you-are-asked)).
+Local and remote enables `sshd` at boot and adds a firewall rule for 22/tcp
+(`ufw`, or firewalld where that is the firewall in use); local only adds no rule
+and leaves `sshd` as its package or the box had it — the installer does not
+narrow an existing, wider rule on your behalf, and **local only keeps other
+computers out only while a firewall is active**. Change it afterward with
+`remote.ssh on`/`off` (which needs an active firewall) — see
 [Administrator commands](06-administrator-commands.html).
 
-**Connecting to SD on your own machine is unaffected either way.**
-`ssh localhost` needs no firewall rule for loopback traffic and works
-whether or not remote access is turned on. **A local-only installation is
-served entirely by `ssh localhost`.**
+**Connecting to SD on your own machine is unaffected either way**, as long as
+there is an ssh server. `ssh localhost` needs no firewall rule for loopback
+traffic and works whether or not remote access is turned on. **A local-only
+installation is served entirely by `ssh localhost`.**
 
 ## What ssh confinement does not mean
 

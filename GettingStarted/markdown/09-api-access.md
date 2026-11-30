@@ -92,11 +92,14 @@ never did.
 
 **Whether SD listens for the API at all is `systemd`'s `sdclient.socket`
 unit**, activated independently of whether `sd` itself is running — not a
-line in `sd.conf`. It defaults to `127.0.0.1:4247`, local only.
+line in `sd.conf`. Its unit listens on `127.0.0.1:4247`, local only.
 
-**Reaching the port from another computer is off unless you say so during
-installation.** Answering yes rebinds the socket to `0.0.0.0:4247` and
-adds a firewall rule for 4247/tcp (`ufw`, or firewalld where that is the firewall in use); answering no leaves it local-only. Change
+**The installer's API menu offers three outcomes, and Enter is the first:** no
+API (the socket is neither started nor enabled, as `remote.api off` leaves it),
+local API access only (`127.0.0.1:4247`), and local and remote API access (the
+socket rebound to `0.0.0.0:4247` and a firewall rule for 4247/tcp added — `ufw`,
+or firewalld where that is the firewall in use). See
+[Installing SD Core for Linux](01-installation.html#what-you-are-asked). Change
 it afterward, as SDSYS:
 
 ```

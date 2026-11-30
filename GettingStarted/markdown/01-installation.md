@@ -27,9 +27,8 @@ all: a caller who cannot is refused in words, before anything changes,
 rather than partway through with `sudo`'s own error.
 
 **SD cannot be installed silently.** This is deliberate, not a missing
-feature. The script asks two questions whose answers cannot be defaulted
-safely — whether to open ssh and the API to other computers — and ends by
-setting three passwords at the terminal.
+feature. The script asks how ssh and the API may be reached (two short menus,
+below) and ends by setting three passwords at the terminal.
 
 **The installer does not ask where to put SD.** The roots are fixed. See
 [What lands where](#what-lands-where).
@@ -82,41 +81,90 @@ the source, use the `source` folder of the release zip or the repository.
 
 ## What you are asked
 
-After confirming you want to continue, two questions about remote access,
-both defaulting to **no**:
+After confirming you want to continue, two menus about access, the same six
+outcomes SD Core for Windows offers. On a computer with no ssh server:
 
 ```
-Allow ssh access from other computers? enables sshd at boot, opens port 22 (y/N)
-Allow API access from other computers? opens TCP port 4247 (y/N)
+ssh access to this computer:
+  1) no ssh server
+  2) local ssh access only
+  3) local and remote ssh access
+Choose 1, 2 or 3 (Enter for 1):
 ```
 
-**Answering "no" to both is a real, supported deployment**, not a degraded
-one — it gives a working SD reachable only at this machine's own keyboard,
-over `ssh localhost`, or by a local API client. Both settings have a verb
-that changes them later (`remote.ssh`, `remote.api` — see the Administrator
-set's *Remote access and the machine*), so nothing here is a one-time
-choice.
+On a computer that already has an ssh server, the installer says so and keeps
+it — **an ssh server that is already installed is never removed**, so "no ssh
+server" is not offered:
 
-**An upgrade does not ask them.** When the uninstaller kept the configuration
+```
+The ssh server is already installed; it is kept.
+ssh access to this computer:
+  1) local ssh access only
+  2) local and remote ssh access
+Choose 1 or 2 (Enter for 1):
+```
+
+Then the API:
+
+```
+SD API access (TCP port 4247):
+  1) no API
+  2) local API access only
+  3) local and remote API access
+Choose 1, 2 or 3 (Enter for 1):
+```
+
+**Enter takes the tightest choice offered**: no ssh server (or local ssh access
+only, when a server is already installed) and no API. Any other answer than a
+listed number is asked again.
+
+| Choice | What the installer does |
+|---|---|
+| ssh 1, no ssh server | `openssh-server` is not installed, nothing is written for `sshd`, and port 22 is not opened. The closing summary says how to add a server later (below) |
+| ssh local only | `openssh-server` is installed if it is not there (its package starts it and enables it at boot); a server that was already there is left running or stopped as it was. The SD boundary (below) is written to `sshd_config`. No firewall rule for port 22 is added |
+| ssh local and remote | as local only, and `sshd` is enabled at boot and an allow rule for 22/tcp is added (`ufw`, or firewalld where that is the firewall in use) |
+| API 1, no API | `sdclient.socket` is neither started nor enabled — the state `remote.api off` leaves |
+| API local only | `sdclient.socket` listens on `127.0.0.1:4247` only — a remote client reaches it by tunnelling over ssh (`ssh -L 4247:127.0.0.1:4247 <host>`) |
+| API local and remote | the socket is rebound to `0.0.0.0:4247` and an allow rule for 4247/tcp is added |
+
+**"Local ssh access only" keeps other computers out only when a firewall is
+active.** The installer adds no rule for port 22, and it does not narrow a wider
+rule the computer already had; it does not bind `sshd` to the loopback address.
+On a computer with no active firewall (`ufw` installed but inactive, as Ubuntu
+ships it, or no firewall at all, as Debian ships it) other computers can still
+reach port 22, and the closing summary says so. Turn on the firewall (`sudo ufw
+enable`, after allowing anything you need) to make it local in fact; `remote.ssh`
+refuses to change anything while no firewall is active. The local API, by
+contrast, is bound to `127.0.0.1` and is local whatever the firewall.
+
+**The tightest answers are a real, supported deployment**, not a degraded one —
+SD is reachable at this machine's own keyboard, and every other door is shut
+until the administrator opens it. Each setting can be changed later
+(`remote.ssh`, `remote.api` — see the Administrator set's *Remote access and the
+machine*), so nothing here is a one-time choice.
+
+**Adding an ssh server later**, after choosing "no ssh server":
+
+```sh
+sudo apt-get install openssh-server
+sudo /usr/local/sbin/ssh-forcecommand --install
+```
+
+Run the second command straight after the first: **until the SD boundary is
+written, an SD account can reach a shell over ssh without entering SD.** Then
+`remote.ssh on` (as SDSYS, with a firewall active) lets other computers in.
+
+**An upgrade does not ask either menu.** When the uninstaller kept the configuration
 (its *Keep your existing configuration?* answered yes), the installer asks
-neither question and keeps access as it was: ssh is left exactly as the
-machine has it, and the API stays open to other computers if it was open, and
-local if it was local. The API counts as open only when it was running and
-listening for other computers at the uninstall, so one turned off with
-`remote.api off` comes back local. An install after the configuration was
-deleted asks both again. Every uninstall removes the listener setting
-`remote.api` wrote.
-
-**Neither question is about whether an ssh server or an API listener
-exist.** They always do — `openssh-server` is installed as an ordinary
-package regardless of the answer, and SD's API socket is always defined
-(`sdclient.socket`, activated by `systemd` independently of whether `sd`
-itself is running). What the two questions actually decide:
-
-| Question | "no" (default) | "yes" |
-|---|---|---|
-| ssh | `sshd` is left however the box already had it; the SD boundary (below) is written to `sshd_config` regardless, ready for whenever ssh is turned on | `sshd` is enabled at boot and `ufw allow 22/tcp` is added |
-| API | `sdclient.socket` listens on `127.0.0.1:4247` only — a remote client reaches it by tunnelling over ssh (`ssh -L 4247:127.0.0.1:4247 <host>`) | the socket is rebound to `0.0.0.0:4247` and `ufw allow 4247/tcp` is added |
+neither and keeps access as it was: ssh is left exactly as the
+machine has it (with no ssh server, there is still none), and the API stays open
+to other computers if it was open, off if it was off, and local if it was local.
+The API counts as open only when it was running and listening for other
+computers at the uninstall, and as off when its socket was neither running nor
+enabled (`remote.api off`, or an install that chose no API). An uninstaller
+from LC2.0-0 does not note an API that is off, so an upgrade from it brings such
+an API back local. An install after the configuration was deleted asks both
+again. Every uninstall removes the listener setting `remote.api` wrote.
 
 **SDSYS over ssh is not asked about: it is installed shut.** It is an
 available feature that the administrator turns on after the install; an
@@ -137,11 +185,13 @@ strong one and shut the door when it is not needed. If you skip the `sdsys`
 password, the door can be open and still let nobody in until `sudo passwd sdsys`
 sets one. See the Administrator set's *Remote administration over ssh*.
 
-**The ssh boundary is applied either way, and it is what actually confines
-SD accounts.** Every account except SDSYS is `ForceCommand`'d into `sd` the
+**The ssh boundary is applied whenever there is an ssh server, and it is what
+actually confines SD accounts.** Every account except SDSYS is `ForceCommand`'d into `sd` the
 moment it connects over ssh — it never reaches a plain shell that way — and
-SDSYS is refused a network login outright, at the door, however the two
-questions above were answered, until the administrator opens that door. This step is **non-fatal**: if `sshd_config`
+SDSYS is refused a network login outright, at the door, whichever ssh choice
+was made, until the administrator opens that door. With no ssh server there is
+no `sshd_config` to write it to, and the installer writes nothing for `sshd`.
+This step is **non-fatal**: if `sshd_config`
 has already been customized, the installer warns rather than aborting (SD
 is otherwise installed and working) and prints the exact command to apply
 it by hand once the conflict is resolved:
@@ -174,8 +224,8 @@ a kept database, so your edits survive both an upgrade and a reinstall.
 | `sdusers` | the Linux group every SD account belongs to. Everyone who uses SD needs it |
 | `sdsys` | the one administrator account — a real Linux user with its own home, shell and password, never `root` |
 | `sdu_<name>` | one supplementary group per user account, created by `create.account` with `root` and the user in it. **The `sdsys` user is a member of every one of them as delivered**, so that SDSYS can change that account (its VOC, dictionaries and programs); the administrator takes it out of one with `modify.account` *name* `sdsys-off` (and puts it back with `sdsys-on`). While it is in, it has write access to everything the group may write |
-| `sd.service`, `sdclient.socket` | the `systemd` units that run SD and its API listener, enabled to start at boot |
-| the ssh boundary | a fenced block in `/etc/ssh/sshd_config`, `ForceCommand`ing every `sdusers` member except `sdsys` into `sd`, and denying `sdsys` a network login outright until the administrator opens that door |
+| `sd.service`, `sdclient.socket` | the `systemd` units that run SD and its API listener, enabled to start at boot (`sdclient.socket` only when the API was chosen) |
+| the ssh boundary | a fenced block in `/etc/ssh/sshd_config`, `ForceCommand`ing every `sdusers` member except `sdsys` into `sd`, and denying `sdsys` a network login outright until the administrator opens that door (only when there is an ssh server) |
 
 **Group membership needs a fresh login to take effect**, the same as on any
 Linux box — if you were just added to `sdusers`, log out and back in (or
@@ -230,7 +280,7 @@ several may be given in one command), and `modify.account <account> <word>-off`
 closes it again (`none` closes ssh and the API).
 
 This is not about who can reach the computer from the network — that is the two
-questions above.
+menus above.
 
 ## Where sessions start
 
@@ -256,7 +306,7 @@ prompt is SD's `:` prompt, as in earlier releases.
 ## Changing any of it afterwards
 
 Both remote-access settings have a verb that changes them later, which is
-why an upgrade does not ask the two questions again. Both are SDSYS's, and
+why an upgrade does not ask the two menus again. Both are SDSYS's, and
 both report when given no keyword:
 
 | | |
