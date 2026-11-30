@@ -32,8 +32,8 @@ form, which stays open until every answer passes or you cancel:
 The texts are printable characters only, up to 120 of them. **One box** (titled *Update these
 records?*) then shows the change, and each account with how many records would change, the first
 ids, how many are as they are already and how many would be refused, with the first reasons. **Run
-or Cancel is all it asks** (Cancel is the default): no name or count is typed. This is looser than
-`D`, which asks for the id; that is how the page is delivered.
+or Cancel is all it asks** (Cancel is the default): no name or count is typed, as in every box of
+the page.
 
 Run writes **account by account**. Each account is judged again (it must still be in the register,
 and an SDSYS session in the `relog` state is refused for it, as for `E`), and each file by **the

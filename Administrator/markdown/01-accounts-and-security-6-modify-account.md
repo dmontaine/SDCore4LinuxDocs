@@ -89,7 +89,7 @@ this page's**: a new account has every gate off, as the verb makes it.
 | `A` | `modify.account group add user`, on a group account, for the Linux user you type |
 | `R` | `modify.account group delete user`, taking one away |
 | `C` | `create.account group name no.query`, `create.account other name path no.query`, or `create.account user name {none\|ssh\|api\|both}` |
-| `X` | `delete.account name {remove.home} no.query`, from one dialog where you type the account's name and press Run |
+| `X` | `delete.account name {remove.home} no.query`, after one step: Run in a dialog (a user account) or in the box (any other) |
 
 Each shows its command and what it does in a box answered Run or Cancel, **and Cancel is what Enter
 chooses**. The verbs ask for the administrator again and write their own audit lines; the page runs
@@ -97,9 +97,10 @@ nothing else. **`/`** goes to the next account whose name holds a text you type 
 round to the top): the letters are this page's commands, so `/` is how you find an account by typing. **One of them is not run through the page**: creating a user account hands
 the terminal to the verb, because `create.account user` asks for the new person's password at a prompt of
 its own that shows nothing; nothing typed there passes through the page, and when the verb ends the page
-takes the screen again and shows what is registered now. **`X` is one dialog, not a box**: you type the
-account's name, choose for a user account whether its home directory is kept (the default) or removed, and
-press Run; the page then runs `delete.account name {remove.home} no.query`, since the dialog has asked.
+takes the screen again and shows what is registered now. **`X` is one step**, and no name is typed: for a
+user account it is one dialog where you choose whether its home directory is kept (the default) or removed,
+and press Run; for any other account it is the Run or Cancel box. The page then runs
+`delete.account name {remove.home} no.query`, since the dialog or the box has asked.
 In the create dialog the kind and the doors are chosen from a row of words (Left, Right or the space bar),
 not typed. A suspended
 account is refused by LOGIN, ssh and the API; sessions already signed on in it keep running until they
@@ -120,13 +121,13 @@ account but SDSYS, one column for each gate the system has, in the order
 `modify.account` carries them out: `ssh api sh os sd voc bp dict xfer net sh-rd sh-wr files
 f-wr f-adm ai key home sock`. **`key`** is ssh key sign-in (the words `ssh-key-on` and
 `ssh-key-off`, [Signing in over ssh with a key](01-accounts-and-security-8-home-screen-ssh-keys-passwords.html#signing-in-over-ssh-with-a-key-ssh-key-on-and-ssh-key-off)): for a user account whose Linux user SD
-made, off as delivered, and turning it ON asks you to type the account's name; a dash for
+made, off as delivered, and turning it ON says in its box that it reaches beyond SD; a dash for
 any other account, including a user account whose Linux user SD did not make (its keys are its own). With this column an account's name is cut to ten characters in the
 matrix and shown in full in the box below it. **`xfer`** is file transfer over the ssh login (the words `xfer-on`
 and `xfer-off`, *File transfer*, below): for a user account only, like `sh` and `os`; it is
 off as delivered, it works only while `XFER` is 1 in `sd.conf` and the account has the
 `ssh` gate, and because it opens a door from the network into the account's transfer
-folders, turning it ON asks you to type the account's name. **`home`** is where a session of the account starts: ON is
+folders, turning it ON says in its box that it reaches beyond SD. **`home`** is where a session of the account starts: ON is
 the home screen, off the command prompt (the words `start-menu` and `start-terminal`).
 An account that has never been given either follows the system's default, which is the
 installer's answer to *Start new sessions at the home screen or at the command prompt?*
@@ -166,22 +167,21 @@ had typed it.
 
 * **Leaving does not drop a queue silently.** Ctrl-Q, or File > Quit, with changes
   queued and not run shows the commands they would be and asks: Run the changes, Leave
-  without them, or Cancel. Run the changes shows R's own box for each account in turn,
-  with the account's name to type where a gate reaches beyond SD. The page closes only
+  without them, or Cancel. Run the changes shows R's own box for each account in turn.
+  The page closes only
   when every command ran without a refusal or an error and nothing is left queued;
   otherwise it stays open and shows the message of the account whose command did not
   succeed. Enter and Esc are Cancel. With nothing queued the page leaves at once.
 * **A and N only queue.** A quick way to set an account up is **A**, then **Enter** on
   each gate it should not have, then **R**: nothing changes until the box is answered
-  Run, and the box still asks for the account's name when a gate that reaches beyond SD
-  is turned on. A and N skip a gate that is planned, one that does not apply to the
+  Run. A and N skip a gate that is planned, one that does not apply to the
   kind of account, and `sh` and `os` for an account that is not a person. **T** is the
   narrower "all off": it queues OFF only for what is on and off as delivered
   (`shared-read`, which is on as delivered, is left alone).
 * **Turning ON a gate that is off as delivered says so**, and says that leaving it off is
   the tighter choice. **Turning ON a gate that reaches beyond SD** (ssh, api, ssh-key, sh, os,
-  sd, net, files, files-write, files-admin, ai) **asks for the account's name to be
-  typed**; turning anything OFF does not.
+  sd, net, files, files-write, files-admin, ai) **says so in the box**. Run in the box is
+  the one step; no account name is typed.
 * **ssh and api are one setting** in the verb: the words `ssh`, `api`, `both` and `none`
   SET the pair. The page therefore sends the one word that gives the pair of states you
   queued, and its box says which. A first install leaves the `sdssh` group empty, so the

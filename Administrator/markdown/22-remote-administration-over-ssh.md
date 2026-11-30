@@ -77,7 +77,7 @@ remote.sdsys ssh {on | off}
 | `ssh` | says whether ssh lets `sdsys` in, and changes nothing |
 
 The same is the sixth view of `tool.remote`, **`6` sdsys login**: it shows the report, and `O` and
-`F` run `remote.sdsys on` and `off` after a box (the box for `on` wants the word `open` typed).
+`F` run `remote.sdsys on` and `off` after a box (Run is the one step; no word is typed).
 
 Each use writes one audit line, `remote.sdsys on status=0` and the like: the keyword and the
 helper's exit status.
