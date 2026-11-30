@@ -90,6 +90,15 @@ firewalld's own `ssh` service also lets ssh in, `remote.ssh off`
 removes only SD's rule and says that the `ssh` service still allows it,
 rather than remove a rule SD did not make.
 
+**One exception: SD's own local-only file.** When the installer added the
+ssh server for "local ssh access only", that server listens on `127.0.0.1` and
+`::1` only, from SD's file `/etc/ssh/sshd_config.d/zz-sd-local-only.conf`.
+`remote.ssh on` takes that file out and restarts the listener before it adds
+the rule, since a rule for port 22 would otherwise reach nothing; `remote.ssh
+off` moves the rule only and does not put the file back. `remote.ssh` with no
+keyword shows where `sshd` listens, and reports OFF while the file is there.
+A server that was already installed before SD never gets the file.
+
 **Where the firewall gates nothing, this refuses rather than lie about
 it.** With no firewall (`ufw` or firewalld), an inactive one, or one already allowing incoming
 connections by default, a rule change for port 22 changes nothing about

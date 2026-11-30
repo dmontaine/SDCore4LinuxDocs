@@ -32,7 +32,9 @@ ADMIN, TOOLS, REMOVED.
 |---|---|---|
 | `installsdcore.sh` API question | Changed | one question with three choices: no API, local API access only, local and remote API access; no API is the default |
 | `installsdcore.sh` ssh question | Changed | one question with three choices: no ssh server, local ssh access only, local and remote ssh access; when an ssh server is already installed only the last two are offered and it is never removed; the tightest is the default |
+| `installsdcore.sh` local ssh access only | Changed | an ssh server the installer adds listens on this computer only (127.0.0.1 and ::1); a server that was already installed is left as it was |
 | `installsdcore.sh` ssh server package | Changed | the ssh server is no longer installed with the build packages; it is installed only when local or remote ssh is chosen |
+| `remote.ssh` | Changed | `on` first lets an ssh server the installer made local-only listen for other computers again; with no word it shows where the server listens |
 
 ## TOOLS
 

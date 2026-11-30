@@ -122,12 +122,18 @@ access only, and local and remote ssh access; when a server is already installed
 it is kept and only the last two are offered. Enter takes the tightest offered
 (see [Installing SD Core for Linux](01-installation.html#what-you-are-asked)).
 Local and remote enables `sshd` at boot and adds a firewall rule for 22/tcp
-(`ufw`, or firewalld where that is the firewall in use); local only adds no rule
-and leaves `sshd` as its package or the box had it — the installer does not
-narrow an existing, wider rule on your behalf, and **local only keeps other
-computers out only while a firewall is active**. Change it afterward with
+(`ufw`, or firewalld where that is the firewall in use); local only adds no rule.
+**A server the installer adds for local only listens on this computer only**
+(`127.0.0.1` and `::1`, SD's file `/etc/ssh/sshd_config.d/zz-sd-local-only.conf`),
+whatever the firewall. **A server that was already installed is never
+reconfigured**: local only then leaves `sshd` as the box had it, the installer
+does not narrow an existing, wider rule on your behalf, and it keeps other
+computers out only while a firewall is active. Change it afterward with
 `remote.ssh on`/`off` (which needs an active firewall) — see
-[Administrator commands](06-administrator-commands.html).
+[Administrator commands](06-administrator-commands.html). `remote.ssh on` first
+takes SD's local-only file out, so the rule it adds reaches a server that
+listens for other computers; `remote.ssh off` moves the firewall rule only and
+does not put the file back. `remote.ssh` with no word shows where `sshd` listens.
 
 **Connecting to SD on your own machine is unaffected either way**, as long as
 there is an ssh server. `ssh localhost` needs no firewall rule for loopback
