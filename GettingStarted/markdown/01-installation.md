@@ -81,8 +81,8 @@ the source, use the `source` folder of the release zip or the repository.
 
 ## What you are asked
 
-After confirming you want to continue, two menus about access, the same six
-outcomes SD Core for Windows offers. On a computer with no ssh server:
+First, two menus about access, the same six outcomes SD Core for Windows
+offers. On a computer with no ssh server:
 
 ```
 ssh access to this computer:
@@ -317,6 +317,15 @@ prompt is SD's `:` prompt, as in earlier releases.
   <account> start-terminal`, `start-menu` or `start-default` sets one account
   (*Accounts and Security* in the Administrator documentation).
 
+## Confirming
+
+After the last question the installer lists your answers - ssh access, API
+access, your account's access gates and where sessions start - and asks
+**Continue? (y/N)**. Only **y** or **yes** installs; Enter, **n** or **no** ends
+the installer with *Not installed: nothing was changed.* Nothing has been
+changed on the machine before this point. Every question, here and above, asks
+again when the answer is not one it offers.
+
 ## Changing any of it afterwards
 
 Both remote-access settings have a verb that changes them later, which is
@@ -362,9 +371,10 @@ admin verb. There is no `sudo` or `su` route into it, and `sdsys` cannot
 log in over ssh; a desktop-sharing view of the console works because it is
 a local login.
 
-It then offers to reboot, so that group membership changes and the
-`systemd` units take effect cleanly. After rebooting (or a fresh login),
-open a terminal and type `sd`.
+**The installer does not offer to reboot.** SD and its API are already
+running. If the install has just added you to the `sdusers` group, it says
+**SIGN OUT AND BACK IN** before you use SD, because a new group takes effect
+at your next login; otherwise it tells you to open a terminal and type `sd`.
 
 ## Continued in
 

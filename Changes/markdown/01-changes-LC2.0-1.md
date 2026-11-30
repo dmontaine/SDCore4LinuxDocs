@@ -31,6 +31,8 @@ ADMIN, TOOLS, REMOVED.
 | Name | Change | What |
 |---|---|---|
 | `installsdcore.sh` API question | Changed | one question with three choices: no API, local API access only, local and remote API access; no API is the default |
+| `installsdcore.sh` confirmation | Changed | "Continue? (y/N)" was asked before the questions; it is now asked after them, below a summary of the answers; Enter still installs nothing |
+| `installsdcore.sh` end of the install | Changed | says SIGN OUT AND BACK IN only when the install has just added you to `sdusers`; otherwise tells you to open a terminal and enter `sd` |
 | `installsdcore.sh` ssh question | Changed | one question with three choices: no ssh server, local ssh access only, local and remote ssh access; when an ssh server is already installed only the last two are offered and it is never removed; the tightest is the default |
 | `installsdcore.sh` local ssh access only | Changed | an ssh server the installer adds listens on this computer only (127.0.0.1 and ::1); a server that was already installed is left as it was |
 | `installsdcore.sh` ssh server package | Changed | the ssh server is no longer installed with the build packages; it is installed only when local or remote ssh is chosen |
@@ -49,4 +51,5 @@ ADMIN, TOOLS, REMOVED.
 | Name | Change | What |
 |---|---|---|
 | Messages 11810 and 11813 | Removed | "nothing was run: what was typed is not ..." and "type ... to run it", which only the typed-name step used |
+| The installer's "Restart Computer?" | Removed | the installer no longer offers to reboot; a new group needs only a fresh login, which it tells you about when needed |
 | The typed-name step of the confirm box | Removed | the second box that asked for a name after Run; Run is the one step |

@@ -17,8 +17,8 @@ read the database at all.
 **The symptom looks like a broken install, not a permissions problem**,
 which is why it is step 1.
 
-Log out, log back in (or reboot, if you took the installer's offer), then
-open a terminal.
+Log out and log back in, then open a terminal. The installer says so when it
+has just added you to `sdusers`.
 
 ## 2. Start SD
 
