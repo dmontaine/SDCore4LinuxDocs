@@ -237,7 +237,8 @@ When SDSYS writes a file into another account, the file is given to that account
 
 This happens for a program that `E`, `N` or `G` writes, for a copy made with `T` or
 `copy.to.account`, for what `run.in`'s `basic` and `catalog` make, and for the files
-`load.examples` makes in an account you name. A VOC entry or a dictionary item is a record inside a
+`load.examples` makes in an account you name. When you come back with `logto sdsys`, anything your
+session made in a user account it had entered with `logto` is handed over the same way. A VOC entry or a dictionary item is a record inside a
 file the account already owns, so nothing changes there. The account's users can therefore read,
 change (as their edit gates allow), compile and run everything the administrator put there.
 
