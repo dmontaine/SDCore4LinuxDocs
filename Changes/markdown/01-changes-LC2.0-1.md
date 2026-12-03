@@ -20,6 +20,8 @@ is the short form. LC2.0-1 is released together with SD Core Solo for Linux LS2.
 | Name | Change | What |
 |---|---|---|
 | A fresh install | Changed | has **no ssh server** (unless one was already installed) and **no API** when the defaults are taken; each is one of three choices in the installer |
+| `logto` | Changed | the session is **exactly the entered account**: its edit switches (`voc`, `bp`, `dict`) are loaded too, which before stayed those of the account signed on to; a member of a group account has the group account's |
+| `logto` from SDSYS | Changed | in the entered account the administrator's rights are off, and `sh` and `os.execute` stay off whatever the account allows; `logto sdsys` typed at the prompt brings them back, and a `logto` run by a program there is refused (14190) |
 | The administrator pages' confirm box | Changed | asked you to type a name, a word or a number after Run before a delete, a restore, a logout or opening a door; now **Run in the box is the one step**. Cancel is still the default, so Enter alone never runs anything |
 
 ## Sections
@@ -30,14 +32,20 @@ ADMIN, TOOLS, REMOVED.
 
 | Name | Change | What |
 |---|---|---|
+| `copy.to.account` | Added | the administrator copies one VOC entry, dictionary item or program from one account into the file of the same name in another; replaces only with `replace`, keeping the old one for undo; a program is compiled there by `run.in` |
 | `deletesdcore.sh` end of the uninstall | Changed | no longer asks "Restart computer now?"; it says to sign out and back in before installing SD Core again |
+| Files SDSYS makes in an account | Changed | belong to that account: a user account's are given to its own Linux user, a group account's keep `sdsys` as owner with the group's read and write; at the master files page's writes, a copy, `run.in`'s compile and `load.examples` |
 | `installsdcore.sh` API question | Changed | one question with three choices: no API, local API access only, local and remote API access; no API is the default |
 | `installsdcore.sh` confirmation | Changed | "Continue? (y/N)" was asked before the questions; it is now asked after them, below a summary of the answers; Enter still installs nothing |
 | `installsdcore.sh` end of the install | Changed | says SIGN OUT AND BACK IN only when the install has just added you to `sdusers`; otherwise tells you to open a terminal and enter `sd` |
 | `installsdcore.sh` ssh question | Changed | one question with three choices: no ssh server, local ssh access only, local and remote ssh access; when an ssh server is already installed only the last two are offered and it is never removed; the tightest is the default |
 | `installsdcore.sh` local ssh access only | Changed | an ssh server the installer adds listens on this computer only (127.0.0.1 and ::1); a server that was already installed is left as it was |
 | `installsdcore.sh` ssh server package | Changed | the ssh server is no longer installed with the build packages; it is installed only when local or remote ssh is chosen |
+| `installsdcore.sh` the user `sdrunin` | Added | a system user with no sign-in, which a group account's program runs as under `run.in run` and `run.in debug`; removed by the uninstaller with the accounts |
+| `load.examples`, `remove.examples`, `load.help` | Changed | reach another account from SDSYS by its register path, and compile there with `run.in`, instead of using `logto` and coming back |
 | `remote.ssh` | Changed | `on` first lets an ssh server the installer made local-only listen for other computers again; with no word it shows where the server listens |
+| `run.in debug` | Changed | debugs the program in a separate session as the account's own Linux user (`sdrunin` with the account's group for a group account), with the account's switches in full |
+| `run.in run` | Added | runs one program of an account as the account's own Linux user, in a separate session, on the administrator's screen; back in SDSYS when it ends |
 
 ## TOOLS
 
@@ -46,6 +54,7 @@ ADMIN, TOOLS, REMOVED.
 | `!tkconfirm` | Changed | its third argument (the name to type) is ignored and `res` is never `wrong`; a program's seven-argument call is unchanged |
 | `tool.accounts` delete | Changed | a user account's dialog asks only whether its home directory is kept or removed, and Run; any other account gets the Run / Cancel box; no name is typed |
 | `tool.ai`, `tool.backups`, `tool.bulk`, `tool.catalog`, `tool.dict`, `tool.entries`, `tool.files`, `tool.gates`, `tool.jobs`, `tool.menus`, `tool.query`, `tool.remote`, `tool.sessions`, `tool.voc` | Changed | the box that showed the command asks nothing more: no name, word or number is typed before it runs |
+| `tool.entries` `T` | Added | copies the record under the cursor into another account picked from a list, through `copy.to.account`; Replace only when the target has it, and `U` puts the old one back |
 
 ## REMOVED
 

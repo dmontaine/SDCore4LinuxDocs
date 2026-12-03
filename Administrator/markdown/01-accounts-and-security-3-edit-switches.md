@@ -73,12 +73,14 @@ or cataloged by an account that has bp.edit"), because compiling is how a
 source becomes code that runs: otherwise source could be copied into any file
 and compiled there.
 
-**`logto` does not change them.** The switches are those of the account the
-person **signed on** to (over the API, the account first entered). A person
-with a switch on keeps it in another account; a person without it does not
-gain it there. A change takes effect the next time the person signs on. Unlike
-`sh-on`, `os-on` and `sd-on`, the three edit switches are read at sign-on
-only, not again at `logto`.
+**They follow the account you are in.** The switches are read when you sign on
+and again at every `logto` (over the API, at every account entered): after
+`logto` the session has exactly the entered account's switches, as for
+`sh-on`, `os-on` and `sd-on`. A member of a group account therefore has the
+group account's edit switches there. When SDSYS uses `logto` to enter another
+account, it has that account's edit switches too, and none of its own rights.
+A change made with `modify.account` takes effect the next time the account is
+entered.
 
 **What is not stopped.** What SD writes as a side effect of an ordinary
 command — a new pointer made by `create.file`, a new saved sentence, a
@@ -154,8 +156,7 @@ lists that computer's address): it is the administrator, and nothing is loaded f
 other account, and they do matter: a member of the account's Linux group can
 sign on to it directly with `sd -a`*name*, in a batch job, or over the API,
 and the account's own switches then decide, because the account signed on to
-is the one that counts (only `logto` leaves the earlier account's switches
-alone). The upgrade leaves group and other accounts off on purpose; where
+is the one that counts, and so does a `logto` into it. The upgrade leaves group and other accounts off on purpose; where
 members need to save to a VOC, a program file or a dictionary there, SDSYS
 gives it with `modify.account` *name* `voc-on` / `bp-on` / `dict-on`.
 

@@ -17,6 +17,7 @@ run.in acme catalog bp prog local no.query
 run.in acme decatalog prog
 run.in acme delete.catalog prog local
 run.in acme debug bp prog
+run.in acme run bp prog
 run.in acme compile.dict cust total
 ```
 
@@ -39,6 +40,28 @@ its `$BASIC.OPTIONS`) is not acted on: without it, compiling the source as the a
 catalog it as the administrator, in the global catalog if the directive says `global`. To
 catalog a program of an account, say so: `run.in acme catalog bp prog`. `run.in` does not start the
 account's `login` paragraph (it would run with the administrator's rights), and it does not nest.
+
+## `run` and `debug`: the program runs as the account
+
+`run.in acme run bp prog` runs one program of the account, and `run.in acme debug bp prog` debugs
+it. Neither runs in your session. SD starts the program in **a separate SD session whose Linux
+identity is the account's**:
+
+- for a **user** account, the account's own Linux user;
+- for a **group** account, the system user `sdrunin`, holding only that account's group. The
+  installer makes `sdrunin`; nobody can sign in as it.
+
+In that session the account's own switches apply in full, `sh` and `os.execute` included. Its
+edit gates are the account's, and it has none of the administrator's rights. This is how you test a
+program as its users run it, including one that runs operating system commands. The program uses
+your screen and keyboard, and you are back in SDSYS when it ends. If it ends with a non-zero
+status, run.in says so: *run.in: the program in account acme ended with status 1*.
+
+The account's own sign-on rules still apply. A suspended account is refused, as it is to its users.
+The audit trail records `run.in begin account=acme command=run bp prog as=account` and
+`run.in end account=acme as=account status=0`.
+
+## `basic`, `catalog`, `decatalog`, `delete.catalog` and `compile.dict`
 
 **The command does not run as the administrator.** The account's files,
 VOC and programs are written by the account's user, so nothing in them is trusted:
@@ -70,6 +93,14 @@ VOC and programs are written by the account's user, so nothing in them is truste
   command's reads and writes, so a trigger on the account's VOC or on any of those files is
   refused the same way: *run.in: voc in account acme has a trigger; nothing was run*. Edit such a
   file in the account it lives in, or take the trigger off first.
+
+**What `basic` and `catalog` make belongs to the account.** The compiled program in the `.out`
+file, and a private catalog entry, are given to the account when the command ends:
+
+- in a user account, their owner becomes the account's user;
+- in a group account, the owner stays `sdsys`, and the account's group can read and write them.
+
+So the account's users can compile the program again themselves when they have `bp-edit`.
 
 It adds no authority: the administrator can already `logto` into any registered account. What it
 adds is the way back and a shorter list. Every use writes `run.in begin account=… command=…` and
