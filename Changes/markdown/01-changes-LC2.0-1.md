@@ -40,12 +40,14 @@ ADMIN, TOOLS, REMOVED.
 | `installsdcore.sh` confirmation | Changed | "Continue? (y/N)" was asked before the questions; it is now asked after them, below a summary of the answers; Enter still installs nothing |
 | `installsdcore.sh` end of the install | Changed | says SIGN OUT AND BACK IN only when the install has just added you to `sdusers`; otherwise tells you to open a terminal and enter `sd` |
 | `installsdcore.sh` ssh question | Changed | one question with three choices: no ssh server, local ssh access only, local and remote ssh access; when an ssh server is already installed only the last two are offered and it is never removed; the tightest is the default |
+| `installsdcore.sh` firewall rules | Changed | with firewalld, "local and remote" adds the port to every active zone, not only the default one; a reinstall after an uninstall that kept the configuration puts back only the zones (or ufw addresses) the administrator left open |
 | `installsdcore.sh` local ssh access only | Changed | an ssh server the installer adds listens on this computer only (127.0.0.1 and ::1); a server that was already installed is left as it was |
 | `installsdcore.sh` ssh server package | Changed | the ssh server is no longer installed with the build packages; it is installed only when local or remote ssh is chosen |
 | `installsdcore.sh` the user `sdrunin` | Added | a system user with no sign-in, which a group account's program runs as under `run.in run` and `run.in debug`; removed by the uninstaller with the accounts |
 | `load.examples`, `remove.examples`, `load.help` | Changed | reach another account from SDSYS by its register path, and compile there with `run.in`, instead of using `logto` and coming back |
 | `modify.account` `sh-on`, `os-on` | Changed | accepted for a group account, which refused them; an `other` account is still refused (10105) |
-| `remote.ssh` | Changed | `on` first lets an ssh server the installer made local-only listen for other computers again; with no word it shows where the server listens |
+| `remote.api` | Changed | `on` opens port 4247 in every active firewalld zone, not only the default one, and `local` / `off` close only the zones it opened; the report says "OFF on some networks" and names a zone without the port, or "ON for some addresses only" for ufw narrowed by address; a narrowing the administrator made by hand is kept through upgrades |
+| `remote.ssh` | Changed | `on` first lets an ssh server the installer made local-only listen for other computers again, now also where no firewall is active (it says that nothing then limits who connects); opens port 22 in every active firewalld zone and `off` closes only the zones it opened; the report names a zone without the port; with no word it shows where the server listens |
 | `run.in debug` | Changed | debugs the program in a separate session as the account's own Linux user (`sdrunin` with the account's group for a group account), with the account's switches in full |
 | `run.in run` | Added | runs one program of an account as the account's own Linux user, in a separate session, on the administrator's screen; back in SDSYS when it ends |
 

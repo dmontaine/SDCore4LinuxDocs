@@ -99,13 +99,25 @@ off` moves the rule only and does not put the file back. `remote.ssh` with no
 keyword shows where `sshd` listens, and reports OFF while the file is there.
 A server that was already installed before SD never gets the file.
 
-**Where the firewall gates nothing, this refuses rather than lie about
-it.** With no firewall (`ufw` or firewalld), an inactive one, or one already allowing incoming
+**With no active firewall, `on` still works and says so.** On a computer
+with no firewall, or with `ufw` or firewalld installed but inactive (Debian
+13 and Ubuntu as they ship), `remote.ssh on` takes out SD's local-only file,
+restarts the listener, checks that `sshd` now listens beyond this computer,
+and says plainly that **no firewall is active, so nothing but the ssh
+server itself limits who can connect to port 22**. An installed but
+inactive firewall gets the rule in its saved settings, ready for when it is
+turned on.
+
+**Where the firewall gates nothing, `off` refuses rather than lie about
+it.** With no active firewall, or one already allowing incoming
 connections by default, a rule change for port 22 changes nothing about
 who can actually connect — and reporting "remote ssh access is now OFF"
 in that state would be exactly the reassuring falsehood a verifier must
 never print. The verb exits with a distinct status (3) having changed
-nothing, prints what the firewall actually says, and names why.
+nothing, prints what the firewall actually says, and names why. `on` is
+refused the same way where an active firewall already lets everything in.
+To make ssh local only again on a computer with no firewall, turn a
+firewall on first.
 
 **Administrator only, and every change is audited**, the same as
 `remote.api`.
@@ -129,8 +141,52 @@ different underneath.** Whether SD listens at all is `systemd`'s
 firewalld. The verb drives both and
 reads them back, so what it reports after a change is the machine's own
 answer, not the verb's intention. The firewall rule is the installer's own
-(`ufw allow 4247/tcp`, or firewalld's port 4247/tcp, kept in its saved
-settings), so this verb and the install describe one state.
+(`ufw allow 4247/tcp`, or firewalld's port 4247/tcp in every active zone,
+kept in its saved settings), so this verb and the install describe one state.
+
+## Every network, and how to close some again
+
+**SD opens its port on every network.** When ssh or the API is turned on
+for other computers (by the installer, `remote.ssh on` or `remote.api on`),
+SD adds port 22 or 4247 to *every* active firewalld zone, so a remote worker
+or a travelling administrator reaches it whichever network the computer is
+on. SD records the zones it added the port to in `/etc/sdcore/fw-zones`, and
+`off` (or `local`) and the uninstaller remove it from exactly those, never
+from a rule SD did not add. With no active zone the default zone is used,
+and the verb says so.
+
+**Security suggestion: close the port on networks that should not reach
+it.** If some networks should not reach SD (a guest wifi zone, say), close
+the port in those zones yourself. List the zones and what each allows:
+
+```
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --zone=home --list-ports
+```
+
+Close it in one zone, now and after a restart (22/tcp for ssh, 4247/tcp for
+the API):
+
+```
+sudo firewall-cmd --zone=home --remove-port=4247/tcp
+sudo firewall-cmd --permanent --zone=home --remove-port=4247/tcp
+```
+
+With `ufw`, which has no zones, narrow by address instead: remove SD's rule
+for every address and allow only your own networks:
+
+```
+sudo ufw delete allow 4247/tcp
+sudo ufw allow from 192.0.2.0/24 to any port 4247 proto tcp
+```
+
+**SD shows and keeps your choice.** `remote.ssh` and `remote.api` then
+report the door as "OFF on some networks" and name the zones (firewalld), or
+"ON for some addresses only" and name the addresses (`ufw`). The choice is
+kept through upgrades, and through an uninstall that keeps the
+configuration followed by a reinstall. **Only `remote.ssh on` or
+`remote.api on` opens every zone, or every address, again**, and it says so
+when it does.
 
 **The local Unix socket is for SD users only.** `/tmp/sdsys/sdclient.socket` is mode 0660, group `sdusers`: the operating system refuses a connection from
 anyone else (root excepted) before SD sees it. Until 2.0-0 the unit named the group but not the mode, and systemd then makes a Unix socket 0666, so the

@@ -122,10 +122,10 @@ listed number is asked again.
 |---|---|
 | ssh 1, no ssh server | `openssh-server` is not installed, nothing is written for `sshd`, and port 22 is not opened. The closing summary says how to add a server later (below) |
 | ssh local only | `openssh-server` is installed if it is not there, and **a server the installer adds listens on this computer only** (`127.0.0.1` and `::1`, from SD's file `/etc/ssh/sshd_config.d/zz-sd-local-only.conf`), whatever the firewall. A server that was already there is never reconfigured: it is left running or stopped, and listening, as it was. The SD boundary (below) is written to `sshd_config`. No firewall rule for port 22 is added |
-| ssh local and remote | as local only, and `sshd` is enabled at boot and an allow rule for 22/tcp is added (`ufw`, or firewalld where that is the firewall in use) |
+| ssh local and remote | as local only, and `sshd` is enabled at boot and an allow rule for 22/tcp is added (`ufw`, or firewalld in every active zone where that is the firewall in use) |
 | API 1, no API | `sdclient.socket` is neither started nor enabled — the state `remote.api off` leaves |
 | API local only | `sdclient.socket` listens on `127.0.0.1:4247` only — a remote client reaches it by tunnelling over ssh (`ssh -L 4247:127.0.0.1:4247 <host>`) |
-| API local and remote | the socket is rebound to `0.0.0.0:4247` and an allow rule for 4247/tcp is added |
+| API local and remote | the socket is rebound to `0.0.0.0:4247` and an allow rule for 4247/tcp is added (with firewalld, in every active zone) |
 
 **"Local ssh access only" with a server the installer added is local in fact.**
 The installer writes SD's own `sshd_config.d` file with `ListenAddress 127.0.0.1`
@@ -144,8 +144,20 @@ alone. On a computer with no active firewall (`ufw` installed but inactive, as
 Ubuntu ships it, or no firewall at all, as Debian ships it) other computers can
 still reach port 22, and the closing summary says so. Turn on the firewall
 (`sudo ufw enable`, after allowing anything you need) to make it local in fact;
-`remote.ssh` refuses to change anything while no firewall is active. The local
+`remote.ssh off` refuses to change anything while no firewall is active. The local
 API is bound to `127.0.0.1` and is local whatever the firewall.
+
+**Security suggestion: "local and remote" opens every network; close the ones
+you do not want.** With firewalld, the installer (and later `remote.ssh on` and
+`remote.api on`) adds the port to every active zone, so remote workers reach SD
+whichever network the computer is on. To keep a network out, close the port in
+that zone yourself (`sudo firewall-cmd --zone=<zone> --remove-port=4247/tcp`,
+and again with `--permanent`); with `ufw`, replace SD's rule with one limited to
+your own addresses. SD reports the door as "OFF on some networks" (or "ON for some
+addresses only"), keeps your choice through upgrades and a kept-configuration
+reinstall, and opens every network again only when `remote.ssh on` or
+`remote.api on` is run. The Administrator set's *Remote access and the machine*
+has the commands.
 
 **Uninstalling SD leaves SD's local-only file in place**, so an ssh server SD
 installed is not opened to other computers on the way out; the uninstaller says
@@ -166,7 +178,8 @@ sudo /usr/local/sbin/ssh-forcecommand --install
 
 Run the second command straight after the first: **until the SD boundary is
 written, an SD account can reach a shell over ssh without entering SD.** Then
-`remote.ssh on` (as SDSYS, with a firewall active) lets other computers in.
+`remote.ssh on` (as SDSYS) lets other computers in; with no active firewall it
+says that nothing but the ssh server then limits who connects.
 
 **An upgrade does not ask either menu.** When the uninstaller kept the configuration
 (its *Keep your existing configuration?* answered yes), the installer asks
