@@ -66,6 +66,11 @@ program as its users run it, including one that runs operating system commands. 
 your screen and keyboard, and you are back in SDSYS when it ends. If it ends with a non-zero
 status, run.in says so: *run.in: the program in account acme ended with status 1*.
 
+**Breakpoints from the IDE go with it.** When you debug another account's program from the IDE
+(F7 on a program opened from `tool.entries`), the lines you marked in the editor's gutter are
+handed to the debugger in that session, and the lines still marked when it ends come back to the
+tab, as they do for a program of your own.
+
 The account's own sign-on rules still apply. A suspended account is refused, as it is to its users.
 The audit trail records `run.in begin account=acme command=run bp prog as=account` and
 `run.in end account=acme as=account status=0`.
