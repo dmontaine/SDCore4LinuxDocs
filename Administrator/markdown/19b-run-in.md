@@ -39,8 +39,9 @@ SD runs is built from those words and is never the text you typed.** **`basic` i
 `no.catalog`**, so a `$catalog` directive in the account's source (or in a file it includes, or in
 its `$BASIC.OPTIONS`) is not acted on: without it, compiling the source as the administrator would
 catalog it as the administrator, in the global catalog if the directive says `global`. To
-catalog a program of an account, say so: `run.in acme catalog bp prog`. `run.in` does not start the
-account's `login` paragraph (it would run with the administrator's rights), and it does not nest.
+catalog a program of an account, say so: `run.in acme catalog bp prog`. For these commands `run.in`
+does not start the account's `login` paragraph (it would run with the administrator's rights), and it
+does not nest. `run` and `debug` are different: their session is the account's own (below).
 
 **File and program names may be in any case.** For `basic`, `catalog`, `debug`, `run` and
 `compile.dict`, the file and the program (or item) must exist in the account. Each is looked up as
@@ -59,7 +60,8 @@ identity is the account's**:
   installer makes `sdrunin`; nobody can sign in as it.
 
 In that session the account's own switches apply in full, `sh` and `os.execute` included. Its
-edit gates are the account's, and it has none of the administrator's rights. This is how you test a
+edit gates are the account's, and it has none of the administrator's rights. The session starts as
+the account's users' sessions do: `master.login` and the account's `login` paragraph run first. This is how you test a
 program as its users run it, including one that runs operating system commands. The program uses
 your screen and keyboard, and you are back in SDSYS when it ends. If it ends with a non-zero
 status, run.in says so: *run.in: the program in account acme ended with status 1*.
