@@ -134,7 +134,10 @@ to those two addresses only, restarts the listener (`ssh.socket` on Ubuntu 24.04
 and later, `ssh.service` on Debian) and reads back what is listening. If any of
 that fails it says so, adds no rule for port 22, and gives the command that
 finishes it: `sudo /usr/local/sbin/ssh-forcecommand --local-only`.
-`remote.ssh on` takes SD's file out again before it opens port 22.
+`remote.ssh on` takes SD's file out again before it opens port 22, and
+`remote.ssh off` puts it back. The installer records that it added the server
+(`/etc/sdcore/sshd-by-sd`), so `remote.ssh off` does this for a server it
+added with "local and remote" too.
 
 **With a server that was already installed, "local ssh access only" keeps
 other computers out only when a firewall is active.** SD does not reconfigure an
@@ -144,7 +147,8 @@ alone. On a computer with no active firewall (`ufw` installed but inactive, as
 Ubuntu ships it, or no firewall at all, as Debian ships it) other computers can
 still reach port 22, and the closing summary says so. Turn on the firewall
 (`sudo ufw enable`, after allowing anything you need) to make it local in fact;
-`remote.ssh off` refuses to change anything while no firewall is active. The local
+`remote.ssh off` refuses to change anything while no firewall is active, because SD
+does not reconfigure an ssh server it did not install. The local
 API is bound to `127.0.0.1` and is local whatever the firewall.
 
 **Security suggestion: "local and remote" opens every network; close the ones

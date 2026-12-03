@@ -79,7 +79,9 @@ remote.ssh {on | off}
 | `on` | other computers on the network may connect over ssh |
 | `off` | only this computer may connect |
 
-**It moves the firewall rule and never the ssh server itself.** `sshd` is
+**It moves the firewall rule, and for an ssh server SD installed, where that
+server listens; it never installs, removes, enables or disables the ssh
+server.** `sshd` is
 the distribution's own service, and an administrator's own shell may be
 reaching this machine through it right now — there is nothing here
 resembling SD Core for Windows's `ssh.server install`/`remove`, because
@@ -90,14 +92,20 @@ firewalld's own `ssh` service also lets ssh in, `remote.ssh off`
 removes only SD's rule and says that the `ssh` service still allows it,
 rather than remove a rule SD did not make.
 
-**One exception: SD's own local-only file.** When the installer added the
-ssh server for "local ssh access only", that server listens on `127.0.0.1` and
-`::1` only, from SD's file `/etc/ssh/sshd_config.d/zz-sd-local-only.conf`.
+**SD's own local-only file, for an ssh server SD installed.** When the
+installer added the ssh server, it records that in `/etc/sdcore/sshd-by-sd`.
+With "local ssh access only", that server listens on `127.0.0.1` and `::1`
+only, from SD's file `/etc/ssh/sshd_config.d/zz-sd-local-only.conf`.
 `remote.ssh on` takes that file out and restarts the listener before it adds
-the rule, since a rule for port 22 would otherwise reach nothing; `remote.ssh
-off` moves the rule only and does not put the file back. `remote.ssh` with no
-keyword shows where `sshd` listens, and reports OFF while the file is there.
-A server that was already installed before SD never gets the file.
+the rule, since a rule for port 22 would otherwise reach nothing. `remote.ssh
+off` puts the file back: it checks with `sshd -T` that `sshd` will listen on
+this computer only, restarts the listener and reads back what listens, then
+removes SD's rule, so a server SD installed is local again whether or not a
+firewall is active. `remote.ssh` with no keyword shows where `sshd` listens
+and whose server it is, and reports OFF while the file is there. A server that
+was already installed before SD never gets the file: SD does not reconfigure
+an ssh server it did not install. The uninstaller leaves the file and the
+record with the server, and says so.
 
 **With no active firewall, `on` still works and says so.** On a computer
 with no firewall, or with `ufw` or firewalld installed but inactive (Debian
@@ -108,16 +116,19 @@ server itself limits who can connect to port 22**. An installed but
 inactive firewall gets the rule in its saved settings, ready for when it is
 turned on.
 
-**Where the firewall gates nothing, `off` refuses rather than lie about
-it.** With no active firewall, or one already allowing incoming
-connections by default, a rule change for port 22 changes nothing about
-who can actually connect — and reporting "remote ssh access is now OFF"
-in that state would be exactly the reassuring falsehood a verifier must
-never print. The verb exits with a distinct status (3) having changed
-nothing, prints what the firewall actually says, and names why. `on` is
-refused the same way where an active firewall already lets everything in.
-To make ssh local only again on a computer with no firewall, turn a
-firewall on first.
+**For a server that was there before SD, where the firewall gates nothing,
+`off` refuses rather than lie about it.** With no active firewall, or one
+already allowing incoming connections by default, a rule change for port 22
+changes nothing about who can actually connect — and reporting "remote ssh
+access is now OFF" in that state would be exactly the reassuring falsehood a
+verifier must never print. The verb exits with a distinct status (3) having
+changed nothing, prints what the firewall actually says, and names why,
+including that SD does not reconfigure a server it did not install. `on` is
+refused the same way where an active firewall already lets everything in. To
+make such a server local only on a computer with no firewall, turn a firewall
+on first. For a server SD installed, `off` is not refused: if SD's file
+cannot be written and no firewall gates port 22, it fails and says ssh is
+still reachable from other computers.
 
 **Administrator only, and every change is audited**, the same as
 `remote.api`.
