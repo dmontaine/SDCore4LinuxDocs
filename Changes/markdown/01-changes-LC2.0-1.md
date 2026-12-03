@@ -20,6 +20,8 @@ is the short form. LC2.0-1 is released together with SD Core Solo for Linux LS2.
 | Name | Change | What |
 |---|---|---|
 | A fresh install | Changed | has **no ssh server** (unless one was already installed) and **no API** when the defaults are taken; each is one of three choices in the installer |
+| `delete` of a program | Changed | **also deletes its compiled program, its local catalog entries in the VOC and its private catalog entry**, each said; a program in the global catalog is refused to anyone but the administrator (13052), whose delete removes the global entry too; `all` does the same |
+| `delete.file` | Changed | **refuses `bp`, `bp.out`, `$hold` and `$savedlists`** (data and dictionary), by name or through another VOC entry pointing at them, as it refuses `voc` and `$acc`; they go only with `delete.account` |
 | `logto` | Changed | the session is **exactly the entered account**: its edit switches (`voc`, `bp`, `dict`) are loaded too, which before stayed those of the account signed on to; a member of a group account has the group account's |
 | `logto` from SDSYS | Changed | in the entered account the administrator's rights are off, and `sh` and `os.execute` stay off whatever the account allows; `logto sdsys` typed at the prompt brings them back, and a `logto` run by a program there is refused (14190) |
 | The administrator pages' confirm box | Changed | asked you to type a name, a word or a number after Run before a delete, a restore, a logout or opening a door; now **Run in the box is the one step**. Cancel is still the default, so Enter alone never runs anything |
@@ -34,6 +36,7 @@ ADMIN, TOOLS, REMOVED.
 |---|---|---|
 | `copy.to.account` | Added | the administrator copies one VOC entry, dictionary item or program from one account into the file of the same name in another; replaces only with `replace`, keeping the old one for undo; a program is compiled there by `run.in`; the file and the program may be named in either case, as `run.in` takes them |
 | `create.account group` | Changed | takes `sh-on` and `os-on`, off unless typed; every member who enters the account then has the shell and `os.execute` there, as their own Linux user |
+| `deletesdcore.sh` API firewall rule | Changed | kept with the configuration: an uninstall that keeps it leaves the rule for port 4247 (ufw, or each firewalld zone) as it is; it is removed only with the configuration |
 | `deletesdcore.sh` end of the uninstall | Changed | no longer asks "Restart computer now?"; it says to sign out and back in before installing SD Core again |
 | Files SDSYS makes in an account | Changed | belong to that account: a user account's are given to its own Linux user, a group account's keep `sdsys` as owner with the group's read and write; at the master files page's writes, a copy, `run.in`'s compile and `load.examples` |
 | `installsdcore.sh` API question | Changed | one question with three choices: no API, local API access only, local and remote API access; no API is the default |
@@ -59,6 +62,9 @@ ADMIN, TOOLS, REMOVED.
 | `!tkconfirm` | Changed | its third argument (the name to type) is ignored and `res` is never `wrong`; a program's seven-argument call is unchanged |
 | `tool.accounts` delete | Changed | a user account's dialog asks only whether its home directory is kept or removed, and Run; any other account gets the Run / Cancel box; no name is typed |
 | `tool.ai`, `tool.backups`, `tool.bulk`, `tool.catalog`, `tool.dict`, `tool.entries`, `tool.files`, `tool.gates`, `tool.jobs`, `tool.menus`, `tool.query`, `tool.remote`, `tool.sessions`, `tool.voc` | Changed | the box that showed the command asks nothing more: no name, word or number is typed before it runs |
+| `tool.bulk` undo file | Changed | `&bulk.undo&` is closed to other Linux users (in SDSYS to all but `sdsys`) each time a run or an undo opens it; it was readable by every local user |
+| `tool.entries` undo file | Changed | `&entries.undo&`, which holds other accounts' records, is readable by `sdsys` only (also when `copy.to.account ... replace` writes it); it was readable by every local user |
+| `tool.entries` `D` of a program | Changed | deletes its catalog entries too (local in the account's VOC, private, and global), naming each in the box; the audit line adds `catalog=`; a catalog entry was left before |
 | `tool.entries` `T` | Added | copies the record under the cursor into another account picked from a list, through `copy.to.account`; Replace only when the target has it, and `U` puts the old one back |
 
 ## REMOVED

@@ -177,4 +177,9 @@ configure.file customers default
 **There is no `static` file type.** The two types are directory and dynamic.
 
 `delete.file` refuses `voc` and `$acc`, and the refusal does not depend on
-the case you type them in.
+the case you type them in. **It also refuses the files an account needs to
+work**: `bp`, `bp.out`, `$hold` and `$savedlists`, data and dictionary alike,
+whether named so or reached through another VOC entry that points at them
+(*Cannot delete bp: the account needs it, so it is deleted only with the
+account*). Nothing is deleted. They go only with the whole account
+(`delete.account`).

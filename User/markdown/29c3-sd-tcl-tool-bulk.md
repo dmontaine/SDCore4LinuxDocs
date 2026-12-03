@@ -107,7 +107,9 @@ with no data. After a run the dry run is spent: **R** makes another.
 `&bulk.undo&` is a file of your own account, made the first time through a box that shows
 `create.file &bulk.undo&`. The page uses it only if it is a dynamic file with that name standing in your own
 account directory that the system lets you change: a VOC name pointed at a program file, a dictionary or a file
-elsewhere is refused, and nothing is applied or put back. It holds **the last run only** (a new run replaces it): a header and, for each
+elsewhere is refused, and nothing is applied or put back. **No other local user can read it**: each time a run
+or an undo opens it, the page closes it to everyone outside your account (in SDSYS, to everyone but
+`sdsys`, which must own every file in it), and refuses if that fails. It holds **the last run only** (a new run replaces it): a header and, for each
 record changed, its id, a digest of what the run wrote and the record as it was. **U** puts the last run back,
 after a box (Run is the one step, Cancel what Enter chooses). A record is put back **only if it is still exactly what the run
 wrote**: one changed since, one gone, one another session has locked, is left alone and counted (a locked one can

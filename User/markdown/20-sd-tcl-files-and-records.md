@@ -70,7 +70,9 @@ clear.file {dict|data} file
 ```
 
 `delete.file` removes the file and its VOC record. **`force` is needed if the
-file is not empty.** `clear.file` empties a file and keeps it, along with its
+file is not empty.** It refuses `voc`, `$acc` and the files an account needs to
+work, `bp`, `bp.out`, `$hold` and `$savedlists` (by name or through another VOC
+entry pointing at them): they go only with `delete.account`. `clear.file` empties a file and keeps it, along with its
 dictionary, its indexes and its `creating.seqkey` counter (the next sequential id carries on; this is
 SD's behavior, and `configure.file` *file* `next 1` starts it again).
 
@@ -289,6 +291,21 @@ delete {dict} file.name all
 ```
 
 `@system.return.code` is the **number of records deleted**, or negative on error.
+
+**Deleting a program deletes what was made from it.** In a program file (`bp`,
+a file ending `.bp`, or one with a `.out` file beside it) each source record
+deleted takes with it its compiled program in the `.out` file, every local
+catalog entry in your VOC that names that compiled program, and your private
+catalog entry of its name; each is said as it goes (*prog: its compiled program
+in /home/sd/user_accounts/ann/bp.out was deleted too*, *prog deleted from the
+private catalog*). `all` does the same for every record. **A program in the
+global catalog is the administrator's to delete**: anyone else is refused that
+record before anything of it goes (*prog is in the global catalog, so only the
+administrator can delete it; nothing was deleted*); the administrator's delete
+removes the global entry as well.
+
+`delete.file` also refuses the files an account needs (`bp`, `bp.out`, `$hold`,
+`$savedlists`); see above.
 
 ```
 cname old.file.name to new.file.name

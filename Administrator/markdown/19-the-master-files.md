@@ -153,13 +153,13 @@ outside the account (a link to another account's `bp.out`, say) the whole delete
 its reason (`the compiled programs of zeob.bp lie outside ze1: zwob is deleted in the account they
 live in, not from here`), before the box and before anything is deleted. The box names the
 compiled program, or says there is none; the page deletes the program, then its compiled program,
-through the files it judged, and runs no command. **A catalog entry of the program is left**: it
-is the account's (a private catalog holds its own copy, so the program can still be run by its
-catalog name), and the box says so; remove it in that account, for example
-`run.in ze1 delete.catalog prog` for a private catalog entry or `run.in ze1 decatalog prog` for a
-local one. The audit line is `master delete account=ze1 kind=bp file=bp id=prog object=deleted`
+through the files it judged, and runs no command. **Its catalog entries go with it**: the local
+catalog entries in the account's VOC that name that compiled program, the account's private
+catalog entry of the program's name, and the global catalog entry of its name (every account loses
+that one). The box names each before Run, or says the program is in no catalog. The audit line is
+`master delete account=ze1 kind=bp file=bp id=prog object=deleted catalog=local prog private`
 (`object=none` when there was no compiled program, `object=failed` when the `.out` file refused the
-delete).
+delete; `catalog=none` when it was in no catalog).
 
 **In the programs view, `E` and `N` open the program in the editor and `C` compiles it, in the
 account it belongs to.** `E` and `N` go the same way as for a VOC entry: the program file must lie

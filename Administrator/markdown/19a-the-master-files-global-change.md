@@ -50,7 +50,11 @@ the first reasons; the audit trail gets one line per account:
 
 **`U` puts the last global change back.** Before each record is written, the record as it was is
 kept in `&entries.undo&`, a file of SDSYS's own account; the first time, a box shows the command
-that makes it (`create.file &entries.undo&`) and nothing is changed unless it is made. It holds the
+that makes it (`create.file &entries.undo&`) and nothing is changed unless it is made. **It holds
+other accounts' records, so only `sdsys` can read it:** each time a change opens it (here, or a
+`copy.to.account ... replace`), it is closed to every other Linux user (`chmod -R go-rwx`), a file
+made before this release included, and every file in it must be owned by `sdsys`; if either
+fails, the change is refused. It holds the
 last run only: a new run replaces it. `U` (offered while there is a run that has not been put back)
 shows a box titled *Put these records back?* (Run or Cancel) and then puts back each record **only
 if it is still exactly what the run wrote**; a record edited since is left as it is and counted,

@@ -208,7 +208,12 @@ computers at the uninstall, and as off when its socket was neither running nor
 enabled (`remote.api off`, or an install that chose no API). An uninstaller
 from LC2.0-0 does not note an API that is off, so an upgrade from it brings such
 an API back local. An install after the configuration was deleted asks both
-again. Every uninstall removes the listener setting `remote.api` wrote.
+again. Every uninstall removes the listener setting `remote.api` wrote. **The
+firewall rule for the API is kept with the configuration**: an uninstall that
+keeps the configuration leaves it (in `ufw`, or in each firewalld zone it is
+in) exactly as it is, so nothing about who can reach the computer changes
+between the uninstall and the next install; one that deletes the configuration
+removes it.
 
 **SDSYS over ssh is not asked about: it is installed shut.** It is an
 available feature that the administrator turns on after the install; an
