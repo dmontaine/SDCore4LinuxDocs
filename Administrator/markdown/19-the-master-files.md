@@ -229,7 +229,8 @@ it.
 
 **The file and the program are named as `run.in` names them.** They may be in upper or lower case,
 as an account brought over from QM names them (`copy.to.account ze1 BP CUST.REPORT ze2`), and may
-hold letters, digits and `. _ - $ % # & + = ,`, beginning with a letter or a digit. The VOC finds
+hold letters, digits and `. _ - $ % # & + =`, beginning with a letter or a digit. A comma is
+refused: `basic` reads a comma as a break between two names. The VOC finds
 a file in either case. The account is a plain lower-case name.
 
 ## What SDSYS makes in an account belongs to the account
