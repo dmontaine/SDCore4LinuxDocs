@@ -184,7 +184,9 @@ that door was not open before, leave it as it is.
 
 When the firewall rule for the API could not be added, a red warning of its own says
 so: `remote.api on` adds the rule, and `remote.api local` keeps the API to this
-computer. The uninstaller shows the same kind of box at its end for what it could not
+computer. The ssh twin is the same: a rule for port 22 that could not be added, or an
+ssh server that still listens on this computer only after "local and remote", is said
+in red with `remote.ssh on`. The uninstaller shows the same kind of box at its end for what it could not
 save for the next install; do those steps after that install. Nothing is printed when
 everything was put back.
 

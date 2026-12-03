@@ -137,13 +137,21 @@ finishes it: `sudo /usr/local/sbin/ssh-forcecommand --local-only`.
 `remote.ssh on` takes SD's file out again before it opens port 22, and
 `remote.ssh off` puts it back. The installer records that it added the server
 (`/etc/sdcore/sshd-by-sd`), so `remote.ssh off` does this for a server it
-added with "local and remote" too.
+added with "local and remote" too. The uninstaller leaves SD's file with the
+server, so a later install answered "local and remote" takes it out first; if
+`sshd` would then still listen on this computer only, the closing summary says
+*ssh access: NOT ENABLED for other computers* and a red warning gives
+`remote.ssh on`. A firewall rule for port 22 that could not be added is said the
+same way, in red, with `remote.ssh on` to add it.
 
 **With a server that was already installed, "local ssh access only" keeps
-other computers out only when a firewall is active.** SD does not reconfigure an
-ssh server it did not install: it adds no rule for port 22, it does not narrow a
-wider rule the computer already had, and it leaves `sshd`'s listening addresses
-alone. On a computer with no active firewall (`ufw` installed but inactive, as
+other computers out only when a firewall is active and has no rule of its own
+for port 22.** SD does not reconfigure an ssh server it did not install: it adds
+no rule for port 22, it does not narrow a wider rule the computer already had,
+and it leaves `sshd`'s listening addresses alone. A rule the computer already
+had lets port 22 in whatever you answer: `ufw`'s `OpenSSH` application rule or
+`allow 22`, or firewalld's `ssh` service (in the default zone of many systems
+as shipped). `sudo ufw status` and `sudo firewall-cmd --list-all` show them. On a computer with no active firewall (`ufw` installed but inactive, as
 Ubuntu ships it, or no firewall at all, as Debian ships it) other computers can
 still reach port 22, and the closing summary says so. Turn on the firewall
 (`sudo ufw enable`, after allowing anything you need) to make it local in fact;
@@ -165,7 +173,12 @@ has the commands.
 
 **Uninstalling SD leaves SD's local-only file in place**, so an ssh server SD
 installed is not opened to other computers on the way out; the uninstaller says
-so and how to remove the file.
+so and how to remove the file. **A firewall rule for port 22 that "local and
+remote" added stays too**: the uninstaller leaves `sshd` and port 22 as they
+are, since the ssh server is the computer's, not SD's. Remove it yourself if
+nothing else needs it (`sudo ufw delete allow 22/tcp`, or
+`sudo firewall-cmd --zone=<zone> --remove-port=22/tcp`, and again with
+`--permanent`, in each zone `/etc/sdcore/fw-zones` names).
 
 **The tightest answers are a real, supported deployment**, not a degraded one —
 SD is reachable at this machine's own keyboard, and every other door is shut

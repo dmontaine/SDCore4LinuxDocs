@@ -199,6 +199,26 @@ configuration followed by a reinstall. **Only `remote.ssh on` or
 `remote.api on` opens every zone, or every address, again**, and it says so
 when it does.
 
+**"ON" means this computer lets the connection in; it says nothing of the
+networks in between.** `remote.ssh` and `remote.api` read this computer's
+listener and its `ufw` or firewalld rules, and nothing else. For an
+administrator who travels, or a remote worker outside the building, other
+things can still stop the connection, and SD neither sees nor changes them:
+
+- a router between the internet and this computer forwards nothing until a
+  port forward for 22 or 4247 is set on it (and its address may change unless
+  the provider fixes it);
+- a cloud server has its provider's firewall (a security group or network
+  firewall) in front of it, which must allow the port as well;
+- a computer filtered with `nftables` or `iptables` directly, without `ufw` or
+  firewalld, is reported ON by SD whatever those rules say: allow the port
+  there yourself.
+
+Test from outside before you rely on it: `ssh <user>@<address>` from another
+network, or a client's login to port 4247. Opening a port to the internet
+exposes the login to everyone who finds it; prefer a VPN, or a rule limited to
+your own addresses as above.
+
 **The local Unix socket is for SD users only.** `/tmp/sdsys/sdclient.socket` is mode 0660, group `sdusers`: the operating system refuses a connection from
 anyone else (root excepted) before SD sees it. Until 2.0-0 the unit named the group but not the mode, and systemd then makes a Unix socket 0666, so the
 group restricted nothing and anybody on the machine could reach the first stage of an API connection, which runs as root. `remote.api on`, `local` and `off`

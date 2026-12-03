@@ -110,6 +110,11 @@ remote.api on | local | off
 ended); `off` stops it. See
 [Administrator commands](06-administrator-commands.html).
 
+**The API listens on IPv4 only.** Both `127.0.0.1:4247` and `0.0.0.0:4247` are
+IPv4 addresses, so a client connects to the server's IPv4 address (or a name
+that resolves to one); an IPv6 address is refused by the operating system before
+SD sees it. ssh on port 22 is the computer's own `sshd` and takes IPv6 as well.
+
 **If you tunnel, you no longer need to.** `ssh -L 4247:127.0.0.1:4247
 user@host` still works, but the design expects a direct connection to
 port 4247 once you have opened it — tunnelling is only for a `local`-only
