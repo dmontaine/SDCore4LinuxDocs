@@ -99,6 +99,16 @@ so a change reaches the account the next time it is entered. A session that is
 already open keeps what it started with. To take the shell from somebody who is
 signed in now, change the switch and then end their session.
 
+**A group account may have it too, and then so does every member.** `sh-on` and
+`os-on` on a group account (`modify.account hr sh-on`, or `create.account group
+hr sh-on os-on`) give the shell and OS.EXECUTE to every person who enters that
+account, each as their own Linux user, while they are in it. Off as delivered;
+turning it on is a decision about the whole group, so give it only to a group
+whose every member you would give a shell. A program `run.in` runs in a group
+account runs as the user `sdrunin` with the account's group, and has the same
+switches. An `other` account is still refused. SDSYS's own `logto` into any
+account has neither, whatever the account's record says.
+
 | | `sh` |
 |---|---|
 | the account has `sh-on` | runs the command, subject to the rule above |
@@ -109,7 +119,8 @@ signed in now, change the switch and then end their session.
 fred is not permitted to use the operating system shell
 ```
 
-is message 10053 and names the Linux user, who is the account's own user.
+is message 10053 and names the Linux user: the account's own user, or in a group
+account the member who typed it.
 
 ## What this does not gate
 

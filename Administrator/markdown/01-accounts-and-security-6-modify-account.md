@@ -44,7 +44,7 @@ then carries out all of them, or none of them:
   `sdsys-on` / `sdsys-off`, the start and pins words, and the suspension last.
   Each is reported and audited exactly as if it had been given alone.
 * **A command of more than one action ends with a line** saying which were
-  carried out, and if one could not be (a refusal such as `sh-on` on a group
+  carried out, and if one could not be (a refusal such as `xfer-on` on a group
   account, or a Linux group change that failed) the others are still carried out
   and the line names the one that was not.
 
@@ -57,10 +57,10 @@ Account fred: 2 actions carried out: sh-on, os-on
 sh-on and sh-off set the same access to different states, and nothing was changed: give one of them
 :modify.account fred voc-on bogus
 bogus is not a modify.account action, and nothing was changed: give modify.account with an account and no action to see them
-:modify.account hr voc-on sh-on
+:modify.account hr voc-on xfer-on
 Account hr has VOC.EDIT yes, BP.EDIT no, DICT.EDIT no
-hr is a group account and has no Linux user, so it has no shell to permit
-Account hr: NOT every action was carried out. Done: voc-on. Not done: sh-on
+hr is not a user account, and file transfer is only for a user account, for its own person; nothing was changed
+Account hr: NOT every action was carried out. Done: voc-on. Not done: xfer-on
 ```
 
 `add` and `delete` take one user name and stand alone: among other words, or

@@ -8,7 +8,7 @@ This page continues [Accounts and Security](01-accounts-and-security.html).
 ```
 create.account user <name> {ssh | api | both | none} {ssh-key-on} {sh-on} {os-on} {voc-on} {bp-on} {dict-on} {shared-read-off} {shared-write-on} {net-on} {files-on} {files-write-on} {files-admin-on} {ai-on} {start-menu | start-terminal} {pins-on} {recovery-on} {xfer-on} {no.query}
 
-create.account group <name> {shared-read-off} {shared-write-on} {start-menu | start-terminal} {pins-on} {no.query}
+create.account group <name> {sh-on} {os-on} {shared-read-off} {shared-write-on} {start-menu | start-terminal} {pins-on} {no.query}
 
 create.account other <name> <pathname> {shared-read-off} {shared-write-on} {start-menu | start-terminal} {pins-on} {no.query}
 ```
@@ -106,10 +106,11 @@ answer `y` only on a machine you are testing on. Left alone, the installer opens
 The accounts that keep their access are the ones that already exist when you *upgrade* —
 see *Changing one*, below.
 
-**A group account and an `other` account have no Linux user of their own,
-so `sh-on` and `os-on` are refused for them** — "is a group account and has
-no Linux user, so it has no shell to permit". A shell is a fact about a
-person, and a group account is not one.
+**A group account may be given `sh-on` and `os-on`, off unless typed**, and
+then every member who enters it has the shell and OS.EXECUTE there, as their
+own Linux user — see [Operating-System Access](03-operating-system-access.html).
+**An `other` account has no Linux group of its own, so they are refused for
+it** — "is a group account and has no Linux user, so it has no shell to permit".
 
 > **It prompts for a password and `no.query` does not suppress that.**
 > `no.query` covers the confirmation, not the credential — a password is

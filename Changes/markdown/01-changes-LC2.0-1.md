@@ -33,6 +33,7 @@ ADMIN, TOOLS, REMOVED.
 | Name | Change | What |
 |---|---|---|
 | `copy.to.account` | Added | the administrator copies one VOC entry, dictionary item or program from one account into the file of the same name in another; replaces only with `replace`, keeping the old one for undo; a program is compiled there by `run.in` |
+| `create.account group` | Changed | takes `sh-on` and `os-on`, off unless typed; every member who enters the account then has the shell and `os.execute` there, as their own Linux user |
 | `deletesdcore.sh` end of the uninstall | Changed | no longer asks "Restart computer now?"; it says to sign out and back in before installing SD Core again |
 | Files SDSYS makes in an account | Changed | belong to that account: a user account's are given to its own Linux user, a group account's keep `sdsys` as owner with the group's read and write; at the master files page's writes, a copy, `run.in`'s compile and `load.examples` |
 | `installsdcore.sh` API question | Changed | one question with three choices: no API, local API access only, local and remote API access; no API is the default |
@@ -43,6 +44,7 @@ ADMIN, TOOLS, REMOVED.
 | `installsdcore.sh` ssh server package | Changed | the ssh server is no longer installed with the build packages; it is installed only when local or remote ssh is chosen |
 | `installsdcore.sh` the user `sdrunin` | Added | a system user with no sign-in, which a group account's program runs as under `run.in run` and `run.in debug`; removed by the uninstaller with the accounts |
 | `load.examples`, `remove.examples`, `load.help` | Changed | reach another account from SDSYS by its register path, and compile there with `run.in`, instead of using `logto` and coming back |
+| `modify.account` `sh-on`, `os-on` | Changed | accepted for a group account, which refused them; an `other` account is still refused (10105) |
 | `remote.ssh` | Changed | `on` first lets an ssh server the installer made local-only listen for other computers again; with no word it shows where the server listens |
 | `run.in debug` | Changed | debugs the program in a separate session as the account's own Linux user (`sdrunin` with the account's group for a group account), with the account's switches in full |
 | `run.in run` | Added | runs one program of an account as the account's own Linux user, in a separate session, on the administrator's screen; back in SDSYS when it ends |
