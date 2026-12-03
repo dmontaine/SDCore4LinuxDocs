@@ -32,7 +32,7 @@ ADMIN, TOOLS, REMOVED.
 
 | Name | Change | What |
 |---|---|---|
-| `copy.to.account` | Added | the administrator copies one VOC entry, dictionary item or program from one account into the file of the same name in another; replaces only with `replace`, keeping the old one for undo; a program is compiled there by `run.in` |
+| `copy.to.account` | Added | the administrator copies one VOC entry, dictionary item or program from one account into the file of the same name in another; replaces only with `replace`, keeping the old one for undo; a program is compiled there by `run.in`; the file and the program may be named in either case, as `run.in` takes them |
 | `create.account group` | Changed | takes `sh-on` and `os-on`, off unless typed; every member who enters the account then has the shell and `os.execute` there, as their own Linux user |
 | `deletesdcore.sh` end of the uninstall | Changed | no longer asks "Restart computer now?"; it says to sign out and back in before installing SD Core again |
 | Files SDSYS makes in an account | Changed | belong to that account: a user account's are given to its own Linux user, a group account's keep `sdsys` as owner with the group's read and write; at the master files page's writes, a copy, `run.in`'s compile and `load.examples` |

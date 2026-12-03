@@ -227,6 +227,11 @@ copy.to.account sdsys bp prog ze2
 The last form copies a program you have written and tested in SDSYS out to the account that runs
 it.
 
+**The file and the program are named as `run.in` names them.** They may be in upper or lower case,
+as an account brought over from QM names them (`copy.to.account ze1 BP CUST.REPORT ze2`), and may
+hold letters, digits and `. _ - $ % # & + = ,`, beginning with a letter or a digit. The VOC finds
+a file in either case. The account is a plain lower-case name.
+
 ## What SDSYS makes in an account belongs to the account
 
 When SDSYS writes a file into another account, the file is given to that account at once:
