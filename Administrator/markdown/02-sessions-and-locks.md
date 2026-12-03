@@ -209,7 +209,9 @@ account. The account's `ON.LOGTO` paragraph does not run when you leave it, and 
 paragraph does not run when you enter it.
 
 A phantom started while you are in the account runs there with the account's switches, less `sh`
-and `os.execute`, and without the administrator's rights. Over the API, `SDLogto` behaves the same
+and `os.execute`, and without the administrator's rights. Every phantom starts in the account its
+parent session was in, not its user's own account, provided the user may enter it (a member of a
+group account starts phantoms in the group, with the group's switches). Over the API, `SDLogto` behaves the same
 way: only a session that signed in as SDSYS enters `sdsys`, and the administrator's rights are on
 in SDSYS only.
 

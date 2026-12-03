@@ -30,9 +30,10 @@ back in account acme"). Without this an administrator would be left in the accou
 command's reach, until typing `logto sdsys` (the administrator's way back by hand; it is refused to
 every other session).
 
-What it checks before it changes anything: the account and every name are one plain word (a-z,
-0-9, dot, dash and underscore, a letter or digit first, at most 64 characters, and not a word SD
-reads as an option); each option is on that command's own list and is given once; the first name of
+What it checks before it changes anything: the account, and the one name of `decatalog` and
+`delete.catalog`, are one plain word (a-z, 0-9, dot, dash and underscore, a letter or digit first, at
+most 64 characters, and not a word SD reads as an option); a file or program name is a record id that
+must exist in the account (below); each option is on that command's own list and is given once; the first name of
 `basic`, `catalog`, `debug` and `compile.dict` is a file in **that account's** VOC. **The command
 SD runs is built from those words and is never the text you typed.** **`basic` is always given
 `no.catalog`**, so a `$catalog` directive in the account's source (or in a file it includes, or in
@@ -40,6 +41,12 @@ its `$BASIC.OPTIONS`) is not acted on: without it, compiling the source as the a
 catalog it as the administrator, in the global catalog if the directive says `global`. To
 catalog a program of an account, say so: `run.in acme catalog bp prog`. `run.in` does not start the
 account's `login` paragraph (it would run with the administrator's rights), and it does not nest.
+
+**File and program names may be in any case.** For `basic`, `catalog`, `debug`, `run` and
+`compile.dict`, the file and the program (or item) must exist in the account. Each is looked up as
+typed, then in lower case, then in upper case, so `run.in acme basic BP MAINPROG` compiles a QM
+program kept under its upper-case name. A name with a space, a quote or a control character is
+refused, and so is a missing one: *run.in: MAINPROG is not in BP in account acme; nothing was run*.
 
 ## `run` and `debug`: the program runs as the account
 
