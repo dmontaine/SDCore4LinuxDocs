@@ -212,6 +212,29 @@ def wait_for_debug_port(port, timeout=15):
     raise RuntimeError('Chrome never opened its debugging port: %s' % last_err)
 
 
+def stop_browser(proc, port):
+    """Stop the browser this script started.  4 Dec 2026: the snap Chromium (/snap/bin/chromium) refuses every signal from its parent -
+    proc.terminate() raised PermissionError AFTER the PDF was written, the tool exited 1 and the browser was left running under
+    systemd.  So it is asked first, over its own debugging port (Browser.close), then signalled, and a refused signal is said, not
+    raised.  Returns True when the browser has ended."""
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:%d/json/version' % port, timeout=5) as r:
+            ws = json.loads(r.read().decode())['webSocketDebuggerUrl']
+        CDP(ws).call('Browser.close')
+    except Exception:              # the connection closes as the browser goes; any answer, or none, is fine here
+        pass
+    for step in (None, proc.terminate, proc.kill):
+        try:
+            if step:
+                step()
+            proc.wait(timeout=5)
+            return True
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+    sys.stderr.write('%s: the browser (pid %d) could not be stopped; end it by hand\n' % (os.path.basename(sys.argv[0]), proc.pid))
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -324,11 +347,7 @@ def main():
             except OSError:
                 pass
         if proc:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
+            stop_browser(proc, debug_port)
         shutil.rmtree(profile_dir, ignore_errors=True)
 
     # BEFORE AND AFTER, NOT JUST A CONCLUSION (CLAUDE.md).  "the file exists"

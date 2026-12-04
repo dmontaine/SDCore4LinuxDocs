@@ -202,11 +202,7 @@ def main():
                 urllib.request.urlopen('http://127.0.0.1:%d/json/close/%s' % (port, tab_id), timeout=5)
             except OSError:
                 pass
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        mkbookpdf.stop_browser(proc, port)          # 4 Dec 26: asked over its port first; the snap Chromium refuses signals
         keep = os.environ.get('MKFOOTERPDF_KEEP')
         if not keep:
             shutil.rmtree(work, ignore_errors=True)
